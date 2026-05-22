@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AP Juice — Data Intelligence Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css" />
+  <style>
+    :root {
+      --apj-bg: #0a0e14;
+      --apj-surface: #111720;
+      --apj-card: #161d28;
+      --apj-border: rgba(255,255,255,0.07);
+      --apj-border-strong: rgba(255,255,255,0.13);
+      --apj-text: #e8edf5;
+      --apj-muted: #6b7a8f;
+      --apj-accent: #ff6b35;
+      --apj-accent2: #00c9a7;
+      --apj-blue: #4a9eff;
+      --apj-gold: #f5a623;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      background: var(--apj-bg);
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      color: var(--apj-text);
+      min-height: 100vh;
+    }
+
+    /* ── Topbar ── */
+    .topbar {
+      background: var(--apj-surface);
+      border-bottom: 1px solid var(--apj-border);
+      padding: 0 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 56px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .logo { display: flex; align-items: center; gap: 10px; }
+
+    .logo-icon {
+      width: 32px; height: 32px;
+      background: linear-gradient(135deg, var(--apj-accent), #ff9a35);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px; font-weight: 700; color: white;
+      font-family: 'DM Serif Display', serif; font-style: italic;
+    }
+
+    .logo-text { font-family: 'DM Serif Display', serif; font-size: 17px; color: var(--apj-text); letter-spacing: -0.3px; }
+    .logo-sub { font-size: 10px; color: var(--apj-accent); font-weight: 500; letter-spacing: 1.5px; text-transform: uppercase; margin-top: -2px; display: block; }
+
+    .nav-links { display: flex; gap: 24px; align-items: center; }
+    .nav-link { font-size: 13px; color: var(--apj-muted); text-decoration: none; cursor: pointer; transition: color 0.15s; }
+    .nav-link:hover { color: var(--apj-text); }
+    .nav-link.active { color: var(--apj-accent); }
+
+    .user-pill {
+      background: rgba(255,255,255,0.05); border: 1px solid var(--apj-border);
+      border-radius: 20px; padding: 5px 12px; font-size: 12px; color: var(--apj-muted);
+      display: flex; align-items: center; gap: 8px;
+    }
+    .user-avatar-sm {
+      width: 22px; height: 22px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--apj-accent), var(--apj-gold));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 9px; font-weight: 700; color: white;
+    }
+
+    /* ── Ticker ── */
+    .ticker-bar {
+      background: var(--apj-surface);
+      border-bottom: 1px solid var(--apj-border);
+      padding: 7px 32px;
+      display: flex; gap: 28px; align-items: center;
+      overflow-x: auto;
+      font-family: 'JetBrains Mono', monospace; font-size: 12px;
+      scrollbar-width: none;
+    }
+    .ticker-bar::-webkit-scrollbar { display: none; }
+
+    .ticker-item { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+    .ticker-sym { color: var(--apj-muted); font-weight: 500; font-size: 11px; letter-spacing: 0.5px; }
+    .ticker-price { color: var(--apj-text); font-weight: 500; }
+    .ticker-change.up { color: #2ecc71; }
+    .ticker-change.down { color: #e74c3c; }
+    .ticker-dot { width: 1px; height: 14px; background: var(--apj-border-strong); flex-shrink: 0; }
+
+    /* ── Main layout ── */
+    .main-content {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 32px 32px 48px;
+      display: grid;
+      gap: 28px;
+    }
+
+    /* ── Section label ── */
+    .section-label {
+      font-size: 10px; font-weight: 500; letter-spacing: 2px; text-transform: uppercase;
+      color: var(--apj-accent); margin-bottom: 12px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .section-label::after { content: ''; flex: 1; height: 1px; background: var(--apj-border); }
+
+    /* ── Genie ── */
+    .genie-section {
+      background: var(--apj-card); border: 1px solid var(--apj-border);
+      border-radius: 16px; padding: 28px;
+    }
+
+    .genie-header { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; flex-wrap: wrap; }
+
+    .genie-badge {
+      background: rgba(255,107,53,0.12); border: 1px solid rgba(255,107,53,0.25);
+      color: var(--apj-accent); font-size: 10px; font-weight: 500; letter-spacing: 1px;
+      text-transform: uppercase; padding: 3px 10px; border-radius: 20px;
+      display: flex; align-items: center; gap: 5px;
+    }
+
+    .databricks-pill {
+      background: rgba(255,45,85,0.1); border: 1px solid rgba(255,45,85,0.2);
+      color: #ff6b8a; font-size: 10px; font-weight: 500; letter-spacing: 0.5px;
+      padding: 3px 10px; border-radius: 20px; display: flex; align-items: center; gap: 5px;
+    }
+
+    .genie-title { font-family: 'DM Serif Display', serif; font-size: 24px; color: var(--apj-text); margin-bottom: 4px; }
+    .genie-sub { font-size: 13px; color: var(--apj-muted); margin-bottom: 20px; }
+
+    .genie-input-wrap {
+      display: flex; gap: 10px; align-items: center;
+      background: rgba(255,255,255,0.04); border: 1px solid var(--apj-border-strong);
+      border-radius: 12px; padding: 12px 18px; transition: border-color 0.2s;
+    }
+    .genie-input-wrap:focus-within { border-color: var(--apj-accent); background: rgba(255,107,53,0.04); }
+
+    .genie-lamp { font-size: 22px; flex-shrink: 0; }
+
+    .genie-input {
+      background: none; border: none; outline: none;
+      color: var(--apj-text); font-family: 'DM Sans', sans-serif; font-size: 15px; flex: 1;
+      caret-color: var(--apj-accent);
+    }
+    .genie-input::placeholder { color: var(--apj-muted); }
+
+    .genie-btn {
+      background: var(--apj-accent); border: none; color: white;
+      font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 500;
+      padding: 9px 18px; border-radius: 8px; cursor: pointer; white-space: nowrap;
+      transition: background 0.15s; display: flex; align-items: center; gap: 6px;
+    }
+    .genie-btn:hover { background: #e05520; }
+
+    .genie-suggestions { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+
+    .suggestion-chip {
+      background: rgba(255,255,255,0.04); border: 1px solid var(--apj-border);
+      color: var(--apj-muted); font-size: 12px; padding: 6px 14px; border-radius: 20px;
+      cursor: pointer; transition: all 0.15s;
+    }
+    .suggestion-chip:hover { background: rgba(255,107,53,0.08); border-color: rgba(255,107,53,0.3); color: var(--apj-accent); }
+
+    .genie-thinking { display: none; margin-top: 18px; align-items: center; gap: 10px; font-size: 13px; color: var(--apj-muted); }
+    .genie-thinking.visible { display: flex; }
+
+    .dot-pulse { display: flex; gap: 4px; }
+    .dot-pulse span { width: 7px; height: 7px; border-radius: 50%; background: var(--apj-accent); animation: pulse 1.2s infinite; }
+    .dot-pulse span:nth-child(2) { animation-delay: 0.2s; }
+    .dot-pulse span:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes pulse { 0%, 80%, 100% { opacity: 0.2; transform: scale(0.8); } 40% { opacity: 1; transform: scale(1); } }
+
+    .genie-response {
+      display: none; margin-top: 18px;
+      background: rgba(0,201,167,0.06); border: 1px solid rgba(0,201,167,0.2);
+      border-radius: 10px; padding: 16px 18px;
+      font-size: 14px; color: var(--apj-text); line-height: 1.7;
+    }
+    .genie-response.visible { display: block; }
+
+    /* ── Two column ── */
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+
+    @media (max-width: 768px) { .two-col { grid-template-columns: 1fr; } }
+
+    /* ── Card ── */
+    .card { background: var(--apj-card); border: 1px solid var(--apj-border); border-radius: 14px; padding: 22px; }
+    .card-subtitle { font-size: 11px; color: var(--apj-muted); margin-bottom: 16px; }
+
+    /* ── Datasets ── */
+    .dataset-item {
+      display: flex; align-items: flex-start; gap: 12px;
+      padding: 13px 0; border-bottom: 1px solid var(--apj-border);
+      cursor: pointer; transition: opacity 0.15s; text-decoration: none;
+    }
+    .dataset-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .dataset-item:first-of-type { padding-top: 0; }
+    .dataset-item:hover { opacity: 0.7; }
+
+    .dataset-rank { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--apj-muted); width: 20px; flex-shrink: 0; padding-top: 3px; }
+    .dataset-icon { width: 34px; height: 34px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 15px; flex-shrink: 0; }
+    .dataset-info { flex: 1; min-width: 0; }
+    .dataset-name { font-size: 13px; font-weight: 500; color: var(--apj-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .dataset-meta { font-size: 11px; color: var(--apj-muted); margin-top: 3px; font-family: 'JetBrains Mono', monospace; }
+    .dataset-heat { display: flex; gap: 2px; flex-shrink: 0; padding-top: 5px; align-items: flex-end; }
+    .heat-bar { width: 3px; border-radius: 2px; background: var(--apj-accent); opacity: 0.25; }
+    .heat-bar.active { opacity: 1; }
+
+    /* ── Tags ── */
+    .tag { display: inline-block; font-size: 10px; font-weight: 500; letter-spacing: 0.8px; text-transform: uppercase; padding: 2px 7px; border-radius: 4px; margin-right: 6px; }
+    .tag-orange { background: rgba(255,107,53,0.15); color: var(--apj-accent); }
+    .tag-teal { background: rgba(0,201,167,0.12); color: var(--apj-accent2); }
+    .tag-blue { background: rgba(74,158,255,0.12); color: var(--apj-blue); }
+    .tag-gold { background: rgba(245,166,35,0.12); color: var(--apj-gold); }
+
+    /* ── Stocks ── */
+    .stock-card { display: flex; align-items: center; justify-content: space-between; padding: 11px 0; border-bottom: 1px solid var(--apj-border); }
+    .stock-card:last-child { border-bottom: none; }
+    .stock-left { display: flex; align-items: center; gap: 10px; }
+    .stock-logo { width: 32px; height: 32px; border-radius: 6px; background: var(--apj-surface); border: 1px solid var(--apj-border); display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; font-family: 'JetBrains Mono', monospace; color: var(--apj-muted); }
+    .stock-sym { font-size: 13px; font-weight: 500; font-family: 'JetBrains Mono', monospace; color: var(--apj-text); }
+    .stock-name { font-size: 11px; color: var(--apj-muted); margin-top: 1px; }
+    .stock-right { text-align: right; }
+    .stock-price { font-size: 14px; font-weight: 500; font-family: 'JetBrains Mono', monospace; color: var(--apj-text); }
+    .stock-pct { font-size: 11px; font-family: 'JetBrains Mono', monospace; margin-top: 2px; }
+    .stock-pct.up { color: #2ecc71; }
+    .stock-pct.down { color: #e74c3c; }
+    .mini-chart { width: 52px; height: 26px; }
+
+    /* ── Newsletter ── */
+    .newsletter-card { background: var(--apj-card); border: 1px solid var(--apj-border); border-radius: 14px; padding: 28px; }
+    .ceo-header { display: flex; align-items: center; gap: 16px; margin-bottom: 18px; padding-bottom: 18px; border-bottom: 1px solid var(--apj-border); flex-wrap: wrap; }
+    .ceo-avatar { width: 48px; height: 48px; border-radius: 50%; background: linear-gradient(135deg, #2c3e50, #4a6fa5); display: flex; align-items: center; justify-content: center; font-family: 'DM Serif Display', serif; font-size: 18px; color: white; flex-shrink: 0; }
+    .ceo-info { flex: 1; }
+    .ceo-name { font-size: 15px; font-weight: 500; color: var(--apj-text); }
+    .ceo-title { font-size: 12px; color: var(--apj-muted); margin-top: 2px; }
+    .newsletter-date { font-size: 11px; color: var(--apj-muted); font-family: 'JetBrains Mono', monospace; white-space: nowrap; }
+    .newsletter-subject { font-family: 'DM Serif Display', serif; font-size: 20px; color: var(--apj-text); margin-bottom: 12px; line-height: 1.3; }
+    .newsletter-body { font-size: 14px; color: #9aacbf; line-height: 1.75; }
+    .newsletter-body p { margin-bottom: 12px; }
+    .newsletter-body p:last-child { margin-bottom: 0; }
+    .newsletter-highlight { background: rgba(255,107,53,0.08); border-left: 3px solid var(--apj-accent); padding: 12px 16px; border-radius: 0 8px 8px 0; margin: 14px 0; font-size: 14px; color: var(--apj-text); font-style: italic; line-height: 1.6; }
+    .newsletter-sig { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--apj-border); font-size: 13px; color: var(--apj-muted); line-height: 1.8; }
+    .newsletter-sig strong { color: var(--apj-text); font-weight: 500; }
+    .newsletter-links { font-size: 11px; color: var(--apj-muted); margin-top: 6px; }
+    .newsletter-links a { color: var(--apj-muted); text-decoration: none; }
+    .newsletter-links a:hover { color: var(--apj-accent); }
+
+    /* ── Footer ── */
+    .footer-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 32px; border-top: 1px solid var(--apj-border);
+      background: var(--apj-surface); font-size: 11px; color: var(--apj-muted);
+      flex-wrap: wrap; gap: 8px;
+    }
+
+    .status-dot { width: 6px; height: 6px; border-radius: 50%; background: #2ecc71; display: inline-block; margin-right: 6px; animation: blink 2s infinite; }
+    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+  </style>
+</head>
+<body>
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="logo">
+      <div class="logo-icon">J</div>
+      <div>
+        <div class="logo-text">AP Juice</div>
+        <span class="logo-sub">Data Intelligence</span>
+      </div>
+    </div>
+    <nav class="nav-links">
+      <a class="nav-link active" href="#">Home</a>
+      <a class="nav-link" href="#">Catalog</a>
+      <a class="nav-link" href="#">Pipelines</a>
+      <a class="nav-link" href="#">Governance</a>
+      <a class="nav-link" href="#">Analytics</a>
+    </nav>
+    <div class="user-pill">
+      <div class="user-avatar-sm">AJ</div>
+      analyst@apjuice.com
+    </div>
+  </header>
+
+  <!-- Ticker -->
+  <div class="ticker-bar">
+    <div class="ticker-item"><span class="ticker-sym">AAPL</span><span class="ticker-price" id="t-aapl">$213.42</span><span class="ticker-change up" id="tc-aapl">+1.24%</span></div>
+    <div class="ticker-dot"></div>
+    <div class="ticker-item"><span class="ticker-sym">MSFT</span><span class="ticker-price" id="t-msft">$447.18</span><span class="ticker-change up" id="tc-msft">+0.87%</span></div>
+    <div class="ticker-dot"></div>
+    <div class="ticker-item"><span class="ticker-sym">GOOGL</span><span class="ticker-price" id="t-googl">$196.55</span><span class="ticker-change down" id="tc-googl">-0.33%</span></div>
+    <div class="ticker-dot"></div>
+    <div class="ticker-item"><span class="ticker-sym">DBRX</span><span class="ticker-price" id="t-dbrx">$62.80</span><span class="ticker-change up" id="tc-dbrx">+3.41%</span></div>
+    <div class="ticker-dot"></div>
+    <div class="ticker-item"><span class="ticker-sym">AMZN</span><span class="ticker-price" id="t-amzn">$229.10</span><span class="ticker-change down" id="tc-amzn">-1.05%</span></div>
+    <div class="ticker-dot"></div>
+    <div class="ticker-item"><span class="ticker-sym">NVDA</span><span class="ticker-price" id="t-nvda">$1,118.55</span><span class="ticker-change up" id="tc-nvda">+2.18%</span></div>
+    <div class="ticker-dot"></div>
+    <div class="ticker-item"><span class="ticker-sym">SNOW</span><span class="ticker-price" id="t-snow">$178.90</span><span class="ticker-change up" id="tc-snow">+0.55%</span></div>
+    <div class="ticker-dot"></div>
+    <div class="ticker-item"><span class="ticker-sym">META</span><span class="ticker-price" id="t-meta">$521.44</span><span class="ticker-change down" id="tc-meta">-0.61%</span></div>
+  </div>
+
+  <!-- Main -->
+  <main class="main-content">
+
+    <!-- Genie Search -->
+    <section class="genie-section">
+      <div class="genie-header">
+        <span class="genie-badge"><i class="ti ti-sparkles"></i> Genie AI</span>
+        <span class="databricks-pill">
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#ff6b8a" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+          Powered by Databricks
+        </span>
+      </div>
+      <h1 class="genie-title">What data do you need today?</h1>
+      <p class="genie-sub">Ask anything about AP Juice datasets, metrics, pipelines, or data quality.</p>
+
+      <div class="genie-input-wrap">
+        <span class="genie-lamp">🪄</span>
+        <input class="genie-input" id="genieInput" placeholder="e.g. Show me daily sales by SKU for the last 30 days..." />
+        <button class="genie-btn" id="genieBtn"><i class="ti ti-send"></i> Ask Genie</button>
+      </div>
+
+      <div class="genie-suggestions">
+        <span class="suggestion-chip" onclick="fillGenie('Top 10 SKUs by revenue this quarter')">Top 10 SKUs by revenue this quarter</span>
+        <span class="suggestion-chip" onclick="fillGenie('Which stores had declining sales last week?')">Declining stores last week</span>
+        <span class="suggestion-chip" onclick="fillGenie('Show me customer churn rate by region')">Churn rate by region</span>
+        <span class="suggestion-chip" onclick="fillGenie('Data freshness status for all gold tables')">Gold table freshness</span>
+      </div>
+
+      <div class="genie-thinking" id="genieThinking">
+        <div class="dot-pulse"><span></span><span></span><span></span></div>
+        <span>Genie is thinking...</span>
+      </div>
+      <div class="genie-response" id="genieResponse"></div>
+    </section>
+
+    <!-- Two column -->
+    <div class="two-col">
+
+      <!-- Hottest Datasets -->
+      <div class="card">
+        <div class="section-label"><i class="ti ti-flame"></i> Hottest Datasets</div>
+        <p class="card-subtitle">Trending in the last 24 hrs</p>
+
+        <a class="dataset-item" href="#">
+          <div class="dataset-rank">01</div>
+          <div class="dataset-icon" style="background:rgba(255,107,53,0.12);">📊</div>
+          <div class="dataset-info">
+            <div class="dataset-name">gold_sales_daily_agg</div>
+            <div class="dataset-meta"><span class="tag tag-gold">Gold</span>2.1M rows · refreshed 14m ago</div>
+          </div>
+          <div class="dataset-heat">
+            <div class="heat-bar active" style="height:20px;"></div>
+            <div class="heat-bar active" style="height:14px;"></div>
+            <div class="heat-bar active" style="height:18px;"></div>
+            <div class="heat-bar active" style="height:22px;"></div>
+            <div class="heat-bar active" style="height:16px;"></div>
+          </div>
+        </a>
+
+        <a class="dataset-item" href="#">
+          <div class="dataset-rank">02</div>
+          <div class="dataset-icon" style="background:rgba(74,158,255,0.12);">👤</div>
+          <div class="dataset-info">
+            <div class="dataset-name">customer_360_unified</div>
+            <div class="dataset-meta"><span class="tag tag-blue">Silver</span>847K rows · refreshed 1h ago</div>
+          </div>
+          <div class="dataset-heat">
+            <div class="heat-bar active" style="height:18px;"></div>
+            <div class="heat-bar active" style="height:22px;"></div>
+            <div class="heat-bar active" style="height:12px;"></div>
+            <div class="heat-bar active" style="height:20px;"></div>
+            <div class="heat-bar" style="height:16px;"></div>
+          </div>
+        </a>
+
+        <a class="dataset-item" href="#">
+          <div class="dataset-rank">03</div>
+          <div class="dataset-icon" style="background:rgba(0,201,167,0.12);">📦</div>
+          <div class="dataset-info">
+            <div class="dataset-name">inventory_realtime_pos</div>
+            <div class="dataset-meta"><span class="tag tag-teal">Streaming</span>Live · 142 TPS</div>
+          </div>
+          <div class="dataset-heat">
+            <div class="heat-bar active" style="height:14px;"></div>
+            <div class="heat-bar active" style="height:20px;"></div>
+            <div class="heat-bar active" style="height:18px;"></div>
+            <div class="heat-bar" style="height:22px;"></div>
+            <div class="heat-bar" style="height:10px;"></div>
+          </div>
+        </a>
+
+        <a class="dataset-item" href="#">
+          <div class="dataset-rank">04</div>
+          <div class="dataset-icon" style="background:rgba(245,166,35,0.12);">🏷️</div>
+          <div class="dataset-info">
+            <div class="dataset-name">promo_effectiveness_ml</div>
+            <div class="dataset-meta"><span class="tag tag-orange">ML Feature</span>560K rows · daily</div>
+          </div>
+          <div class="dataset-heat">
+            <div class="heat-bar active" style="height:16px;"></div>
+            <div class="heat-bar active" style="height:10px;"></div>
+            <div class="heat-bar active" style="height:20px;"></div>
+            <div class="heat-bar" style="height:14px;"></div>
+            <div class="heat-bar" style="height:22px;"></div>
+          </div>
+        </a>
+
+        <a class="dataset-item" href="#">
+          <div class="dataset-rank">05</div>
+          <div class="dataset-icon" style="background:rgba(130,90,200,0.12);">🏭</div>
+          <div class="dataset-info">
+            <div class="dataset-name">supplier_scorecard_q2</div>
+            <div class="dataset-meta"><span class="tag tag-blue">Silver</span>12K rows · weekly</div>
+          </div>
+          <div class="dataset-heat">
+            <div class="heat-bar active" style="height:20px;"></div>
+            <div class="heat-bar active" style="height:12px;"></div>
+            <div class="heat-bar" style="height:18px;"></div>
+            <div class="heat-bar" style="height:14px;"></div>
+            <div class="heat-bar" style="height:20px;"></div>
+          </div>
+        </a>
+      </div>
+
+      <!-- Market Watch -->
+      <div class="card">
+        <div class="section-label"><i class="ti ti-chart-line"></i> Market Watch</div>
+        <p class="card-subtitle">Key tech &amp; data stocks</p>
+
+        <div class="stock-card">
+          <div class="stock-left"><div class="stock-logo">DBX</div><div><div class="stock-sym">DBRX</div><div class="stock-name">Databricks Inc.</div></div></div>
+          <svg class="mini-chart" viewBox="0 0 50 24"><polyline points="0,18 8,14 16,16 24,8 32,10 40,4 50,6" fill="none" stroke="#2ecc71" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <div class="stock-right"><div class="stock-price" id="p-dbrx">$62.80</div><div class="stock-pct up" id="pct-dbrx">+3.41%</div></div>
+        </div>
+
+        <div class="stock-card">
+          <div class="stock-left"><div class="stock-logo">NVDA</div><div><div class="stock-sym">NVDA</div><div class="stock-name">NVIDIA Corp.</div></div></div>
+          <svg class="mini-chart" viewBox="0 0 50 24"><polyline points="0,14 8,10 16,12 24,6 32,8 40,4 50,2" fill="none" stroke="#2ecc71" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <div class="stock-right"><div class="stock-price" id="p-nvda">$1,118</div><div class="stock-pct up" id="pct-nvda">+2.18%</div></div>
+        </div>
+
+        <div class="stock-card">
+          <div class="stock-left"><div class="stock-logo">SNOW</div><div><div class="stock-sym">SNOW</div><div class="stock-name">Snowflake Inc.</div></div></div>
+          <svg class="mini-chart" viewBox="0 0 50 24"><polyline points="0,12 8,16 16,10 24,14 32,8 40,12 50,10" fill="none" stroke="#2ecc71" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <div class="stock-right"><div class="stock-price" id="p-snow">$178.90</div><div class="stock-pct up" id="pct-snow">+0.55%</div></div>
+        </div>
+
+        <div class="stock-card">
+          <div class="stock-left"><div class="stock-logo">MSFT</div><div><div class="stock-sym">MSFT</div><div class="stock-name">Microsoft Corp.</div></div></div>
+          <svg class="mini-chart" viewBox="0 0 50 24"><polyline points="0,16 8,12 16,14 24,8 32,6 40,10 50,8" fill="none" stroke="#2ecc71" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <div class="stock-right"><div class="stock-price" id="p-msft">$447.18</div><div class="stock-pct up" id="pct-msft">+0.87%</div></div>
+        </div>
+
+        <div class="stock-card">
+          <div class="stock-left"><div class="stock-logo">AMZN</div><div><div class="stock-sym">AMZN</div><div class="stock-name">Amazon.com Inc.</div></div></div>
+          <svg class="mini-chart" viewBox="0 0 50 24"><polyline points="0,8 8,10 16,6 24,12 32,10 40,16 50,14" fill="none" stroke="#e74c3c" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <div class="stock-right"><div class="stock-price" id="p-amzn">$229.10</div><div class="stock-pct down" id="pct-amzn">-1.05%</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CEO Newsletter -->
+    <section class="newsletter-card">
+      <div class="section-label"><i class="ti ti-mail"></i> CEO Newsletter</div>
+      <div class="ceo-header">
+        <div class="ceo-avatar">JD</div>
+        <div class="ceo-info">
+          <div class="ceo-name">Jon Doe</div>
+          <div class="ceo-title">Chief Executive Officer, AP Juice</div>
+        </div>
+        <div class="newsletter-date">22 May 2026 · Vol. 12, Issue 21</div>
+      </div>
+
+      <h2 class="newsletter-subject">Our Data Platform Is Now a Competitive Weapon — Let's Use It</h2>
+
+      <div class="newsletter-body">
+        <p>Team,</p>
+        <p>Six months ago we set out on an ambitious journey: to make data the lifeblood of every decision made at AP Juice — from how we source our ingredients to how we price our premium blends. Today, I'm thrilled to share that our new Data Intelligence Platform is live across all 14 business units.</p>
+        <div class="newsletter-highlight">"Real-time data visibility has already helped our supply chain team avoid two critical stock-outs this quarter — saving an estimated $2.4M in lost revenue."</div>
+        <p>Our Databricks Genie integration means anyone on the team — not just analysts — can ask natural language questions and get answers from our canonical data. No more emailing the data team, no more waiting for that dashboard to be built. Ask Genie above and see for yourself.</p>
+        <p>The "Hottest Datasets" section is one of my personal favourites. It surfaces what your colleagues are actually querying, which turns data discovery into a social, collaborative experience. When you see <strong>customer_360_unified</strong> trending, ask yourself: what do they know that you don't?</p>
+        <p>Looking ahead to Q3, we're investing heavily in AI-powered anomaly detection across our juice production lines, and I expect to share early results in next fortnight's update. The early signals are very encouraging.</p>
+        <p>Keep building, keep questioning, keep squeezing every drop of insight out of our data.</p>
+      </div>
+
+      <div class="newsletter-sig">
+        Warm regards,<br>
+        <strong>Jon Doe</strong> · CEO, AP Juice Group<br>
+        <div class="newsletter-links">
+          <a href="#">Reply to this newsletter</a> · <a href="#">Manage preferences</a> · <a href="#">View archives</a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer-row">
+    <div><span class="status-dot"></span>All systems operational · Last refresh 2m ago</div>
+    <div>AP Juice Data Intelligence Platform v2.4.1 · Internal use only</div>
+  </footer>
+
+  <script>
+    // Genie search
+    const genieResponses = [
+      "I found 3 matching tables in your Unity Catalog. The most relevant is <strong>gold_sales_daily_agg</strong> in the <code>apjuice.gold</code> schema — 2.1M rows of daily sales aggregations by SKU, store, and channel. Last refreshed 14 minutes ago. <em>Data quality score: 98.2%</em>",
+      "Based on your query, I've identified <strong>customer_360_unified</strong> as the best data source. It joins CRM, transaction, and loyalty data across 847K unique customer profiles. SLA: refreshed hourly. Owner: Customer Analytics team.",
+      "Searching your data catalog... Found <strong>promo_effectiveness_ml</strong> with 560K rows of promotional campaign data including uplift scores, redemption rates, and predicted ROI. This is a certified Gold table with 99.1% data quality.",
+    ];
+    let responseIdx = 0;
+
+    function fillGenie(text) {
+      document.getElementById('genieInput').value = text;
+      document.getElementById('genieInput').focus();
+    }
+
+    function askGenie() {
+      const input = document.getElementById('genieInput');
+      if (!input.value.trim()) return;
+      const thinking = document.getElementById('genieThinking');
+      const response = document.getElementById('genieResponse');
+      thinking.classList.add('visible');
+      response.classList.remove('visible');
+      setTimeout(() => {
+        thinking.classList.remove('visible');
+        response.innerHTML = genieResponses[responseIdx % genieResponses.length];
+        response.classList.add('visible');
+        responseIdx++;
+      }, 1800);
+    }
+
+    document.getElementById('genieBtn').addEventListener('click', askGenie);
+    document.getElementById('genieInput').addEventListener('keydown', e => { if (e.key === 'Enter') askGenie(); });
+
+    // Live stock simulation
+    const stocks = {
+      dbrx: { base: 62.80,    priceEl: 'p-dbrx',  pctEl: 'pct-dbrx'  },
+      nvda: { base: 1118.55,  priceEl: 'p-nvda',  pctEl: 'pct-nvda'  },
+      snow: { base: 178.90,   priceEl: 'p-snow',  pctEl: 'pct-snow'  },
+      msft: { base: 447.18,   priceEl: 'p-msft',  pctEl: 'pct-msft'  },
+      amzn: { base: 229.10,   priceEl: 'p-amzn',  pctEl: 'pct-amzn'  },
+      aapl: { base: 213.42,   priceEl: 't-aapl',  pctEl: 'tc-aapl',  ticker: true },
+      msft2:{ base: 447.18,   priceEl: 't-msft',  pctEl: 'tc-msft',  ticker: true },
+      googl:{ base: 196.55,   priceEl: 't-googl', pctEl: 'tc-googl', ticker: true },
+      dbrx2:{ base: 62.80,    priceEl: 't-dbrx',  pctEl: 'tc-dbrx',  ticker: true },
+      amzn2:{ base: 229.10,   priceEl: 't-amzn',  pctEl: 'tc-amzn',  ticker: true },
+      nvda2:{ base: 1118.55,  priceEl: 't-nvda',  pctEl: 'tc-nvda',  ticker: true },
+      snow2:{ base: 178.90,   priceEl: 't-snow',  pctEl: 'tc-snow',  ticker: true },
+      meta: { base: 521.44,   priceEl: 't-meta',  pctEl: 'tc-meta',  ticker: true },
+    };
+
+    function updateStocks() {
+      for (const s of Object.values(stocks)) {
+        s.base = Math.max(s.base + (Math.random() - 0.5) * 0.9, 1);
+        const pct = parseFloat(((Math.random() - 0.35) * 2.5).toFixed(2));
+        const priceEl = document.getElementById(s.priceEl);
+        const pctEl   = document.getElementById(s.pctEl);
+        if (priceEl) priceEl.textContent = s.base >= 1000 ? '$' + Math.round(s.base).toLocaleString() : '$' + s.base.toFixed(2);
+        if (pctEl) {
+          pctEl.textContent = (pct >= 0 ? '+' : '') + pct + '%';
+          pctEl.className = (s.ticker ? 'ticker-change ' : 'stock-pct ') + (pct >= 0 ? 'up' : 'down');
+        }
+      }
+    }
+
+    setInterval(updateStocks, 4000);
+  </script>
+</body>
+</html>
